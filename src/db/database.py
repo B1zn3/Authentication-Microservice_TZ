@@ -1,19 +1,19 @@
-# from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
-# from sqlalchemy.orm import sessionmaker
-# from core.config import setting
+from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
+from sqlalchemy.orm import sessionmaker
+from core.conig import setting
 
 
-# DATABASE_URL = setting.DATABASE_URL
+DATABASE_URL = setting.DATABASE_URL
 
-# engine = create_async_engine(
-#     url=DATABASE_URL,
-#     echo=False,
-#     future=True,
-#     pool_pre_ping=True,
-# )
+engine = create_async_engine(
+    url=DATABASE_URL,
+    echo=False,
+    future=True,
+    pool_pre_ping=True,
+)
 
-# async_session = sessionmaker(
-#     bind=engine,
-#     expire_on_commit=False,
-#     class_=AsyncSession,
-# )
+async_session = sessionmaker(
+    bind=engine,
+    expire_on_commit=False,
+    class_=AsyncSession,
+)
