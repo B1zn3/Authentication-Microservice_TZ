@@ -5,7 +5,8 @@ from src.dependencies.database_deps import get_db
 from src.cruds.user_crud import usercrud
 from src.schemas.AuthSchema import UserCreate, UserLogin
 from src.services.user_service import UserService
-#from utils.create_tokens import hash_password, verify_password, create_access_token, create_refresh_token
+
+from src.cache.redis_client import RedisClient
 
 
 
@@ -29,7 +30,9 @@ async def local_register(user: UserCreate, db: AsyncSession = Depends(get_db)):
         )
 
 @auth_router.post('/login', summary="Login user", tags=["Authentication"])
-async def local_login(user: UserLogin, db: AsyncSession = Depends(get_db)):
+async def local_login(user: UserLogin, 
+                      db: AsyncSession = Depends(get_db),
+                      ):
     try:
         tokens = await UserService(usercrud).login_user(db, user)
         return {
