@@ -1,6 +1,6 @@
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
 from sqlalchemy.orm import sessionmaker
-from core.conig import setting
+from core.config import setting
 
 
 DATABASE_URL = setting.DATABASE_URL
