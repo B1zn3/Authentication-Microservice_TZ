@@ -1,5 +1,5 @@
-from cruds.base_crud import BaseCrud
-from models.model import Users
+from src.cruds.base_crud import BaseCrud
+from src.models.model import Users
 from sqlalchemy.future import select
 
 

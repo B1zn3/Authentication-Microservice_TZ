@@ -14,7 +14,10 @@ class BaseCrud():
         return result.scalars().all()
     
     async def create(self, db: AsyncSession, obj_data):
-        job_data = self.model(**obj_data.dict())
+        if isinstance(obj_data, dict):
+            job_data = self.model(**obj_data)
+        else:
+            job_data = self.model(**obj_data.model_dump())
 
         db.add(job_data)
         await db.commit()
@@ -27,8 +30,11 @@ class BaseCrud():
         
 
         if db_obj:
-            job_data = obj_data.dict()
-            for key, value in job_data.items():
+            if isinstance(obj_data, dict):
+                update_data = obj_data
+            else:
+                update_data = obj_data.model_dump(exclude_unset=True)
+            for key, value in update_data.items():
                 setattr(db_obj, key, value)
 
             await db.commit()

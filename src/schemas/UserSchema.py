@@ -1,4 +1,4 @@
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, ConfigDict
 from datetime import datetime
 from typing import Optional
 
@@ -14,3 +14,4 @@ class UserRead(UserUpdate):
     is_active: bool = True
     created_at: datetime
     updated_at: datetime
+
