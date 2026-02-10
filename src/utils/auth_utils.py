@@ -10,15 +10,20 @@ class JWTToken:
     def create_access_token(data: dict, expires_delta: timedelta | None = None) -> str:
         to_encode = data.copy()
         expire = datetime.now() + (expires_delta or timedelta(minutes=setting.ACCESS_TOKEN_EXPIRE_MINUTES))
-        to_encode.update({"exp": expire})
+        to_encode.update({
+            "exp": expire,
+            "type": "access"
+        })
         return jwt.encode(to_encode, setting.SECRET_KEY, algorithm=setting.ALGORITHM)
-    setting
 
     @staticmethod
     def create_refresh_token(data: dict, expires_delta: timedelta | None = None) -> str:
         to_encode = data.copy()
         expire = datetime.now() + (expires_delta or timedelta(days=setting.REFRESH_TOKEN_EXPIRE_DAYS))
-        to_encode.update({"exp": expire})
+        to_encode.update({
+            "exp": expire,
+            "type": "refresh"
+        })
         return jwt.encode(to_encode, setting.SECRET_KEY, algorithm=setting.ALGORITHM)
 
     @staticmethod
@@ -43,14 +48,14 @@ class JWTToken:
             payload = jwt.decode(
                 token,
                 setting.SECRET_KEY,
-                algorithms=[setting.JWT_ALGORITHM]
+                algorithms=[setting.ALGORITHM]
             )
             
             if payload.get("type") != "access":
                 return None
                 
             return payload
-        except jwt.PyJWTError:
+        except JWTError:
             return None
         
     @staticmethod
@@ -58,13 +63,13 @@ class JWTToken:
         try:
             payload = jwt.decode(
                 token,
-                setting.JWT_REFRESH_SECRET_KEY,
-                algorithms=[setting.JWT_ALGORITHM]
+                setting.SECRET_KEY,
+                algorithms=[setting.ALGORITHM]
             )
             
             if payload.get("type") != "refresh":
                 return None
                 
             return payload
-        except jwt.PyJWTError:
+        except JWTError:
             return None

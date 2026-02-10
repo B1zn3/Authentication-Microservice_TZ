@@ -67,7 +67,7 @@ class UserService:
                 detail="Refresh токен не найден или устарел"
             )
         
-        user = await self.user_crud.get(db, user_id)
+        user = await self.user_crud.get(db, int(user_id))
         if not user:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,

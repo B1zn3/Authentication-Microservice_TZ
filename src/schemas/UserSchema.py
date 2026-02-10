@@ -3,15 +3,21 @@ from datetime import datetime
 from typing import Optional
 
 
-class UserUpdate(BaseModel):
+class UserRead(BaseModel):
     first_name: Optional[str] = None  
     last_name: Optional[str] = None  
     middle_name: Optional[str] = None  
     email: Optional[EmailStr] = None  
-    password: Optional[str] = None   
 
-class UserRead(UserUpdate):
-    is_active: bool = True
-    created_at: datetime
-    updated_at: datetime
+    model_config = ConfigDict(
+        from_attributes=True 
+    )
+
+
+class UserUpdate(UserRead):
+     password_hash: Optional[str] = None 
+
+
+
+     
 

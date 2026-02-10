@@ -47,7 +47,7 @@ async def get_current_user(
     
 
     user_id = payload.get("sub")
-    user = await usercrud.get(db, user_id)
+    user = await usercrud.get(db, int(user_id))
     
     if not user:
         raise HTTPException(

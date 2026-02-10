@@ -25,3 +25,9 @@ class UserResponse(BaseModel):
 class TokenResponse(BaseModel):
     access_token: str
     refresh_token: str
+
+class RefreshTokenRequest(BaseModel):
+    refresh_token: str
+
+class LogoutResponse(BaseModel):
+    message: str = "Successfully logged out"
