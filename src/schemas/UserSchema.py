@@ -4,10 +4,9 @@ from typing import Optional
 
 
 class UserRead(BaseModel):
-    first_name: Optional[str] = None  
-    last_name: Optional[str] = None  
-    middle_name: Optional[str] = None  
-    email: Optional[EmailStr] = None  
+    first_name: str
+    last_name: str
+    middle_name: str   
 
     model_config = ConfigDict(
         from_attributes=True 
@@ -15,9 +14,25 @@ class UserRead(BaseModel):
 
 
 class UserUpdate(UserRead):
-     password_hash: Optional[str] = None 
+    pass
+
+    model_config = ConfigDict(
+        from_attributes=True 
+    )
+
+class UserUpdatePassword(BaseModel):
+    password_hash: str
+    new_password: str
+
+class USerUpdateEmail:
+    password_hash: str
+    new_email: EmailStr
 
 
+class LogoutResponse(BaseModel):
+    message: str = "Successfully logout"
 
+class DeleteResponse(BaseModel):
+    message: str = "Successfully delete"
      
 

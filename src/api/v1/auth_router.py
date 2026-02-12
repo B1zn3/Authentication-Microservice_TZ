@@ -1,18 +1,16 @@
 from fastapi import APIRouter, Depends, HTTPException, status
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.dependencies.database_deps import get_db
 from src.cruds.user_crud import usercrud
-from src.schemas.AuthSchema import UserCreate, UserLogin, TokenResponse, RefreshTokenRequest, LogoutResponse, DeleteResponse
+from src.schemas.AuthSchema import UserCreate, UserLogin, TokenResponse, RefreshTokenRequest
 from src.services.user_service import UserService
-from src.schemas.UserSchema import UserRead
 
 from src.cache.redis_client import RedisClient
-from src.dependencies.auth_deps import get_redis_service, get_current_user
+from src.dependencies.auth_deps import get_redis_service
 
 
-security = HTTPBearer(auto_error=False)
+
 
 auth_router = APIRouter(prefix="/auth")
 
@@ -83,81 +81,3 @@ async def refresh(
         )
 
 
-@auth_router.post(
-    "/logout",
-    response_model=LogoutResponse,
-    summary="Выход пользователя", 
-    tags=["Authentication"]
-)
-async def logout(
-    credentials: HTTPAuthorizationCredentials = Depends(security),
-    current_user: dict = Depends(get_current_user),
-    redis_client: RedisClient = Depends(get_redis_service)
-):
-    try:
-        if credentials:
-            access_token = credentials.credentials
-            await UserService(usercrud).logout_user(
-                current_user["id"],
-                access_token,
-                redis_client
-            )
-        
-        return LogoutResponse()
-        
-    except Exception as e:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Ошибка при выходе: {str(e)}"
-        )
-    
-@auth_router.get(
-    "/me",
-    summary="Получение данных текущего пользователя"
-)
-async def get_me(
-    current_user: dict = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
-):
-    try:
-        user = await usercrud.get(db, int(current_user["id"]))
-        
-        
-        return {
-            "user": UserRead.model_validate(user)
-        }
-        
-    except Exception as e:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Ошибка при получении данных пользователя: {str(e)}"
-        )
-    
-@auth_router.post(
-    "/delete/user",
-    response_model=DeleteResponse,
-    summary="Выход пользователя", 
-    tags=["Authentication"]
-)
-async def delete_user(
-    credentials: HTTPAuthorizationCredentials = Depends(security),
-    current_user: dict = Depends(get_current_user),
-    redis_client: RedisClient = Depends(get_redis_service),
-    db: AsyncSession = Depends(get_db)
-):
-    try:
-        if credentials:
-            await UserService(usercrud).delete_user(int(current_user["id"]), db)
-            access_token = credentials.credentials
-            await UserService(usercrud).logout_user(
-                current_user["id"],
-                access_token,
-                redis_client
-            )
-        
-        return DeleteResponse()
-    except Exception as e:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Ошибка при выходе: {str(e)}"
-        )

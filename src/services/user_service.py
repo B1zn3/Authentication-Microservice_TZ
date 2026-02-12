@@ -2,6 +2,7 @@ from fastapi import HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.schemas.AuthSchema import UserCreate, UserResponse, UserLogin, TokenResponse
+from src.schemas.UserSchema import UserUpdate
 from src.cruds.user_crud import UserCrud
 from src.services.auth_service import AuthService
 from src.utils.auth_utils import JWTToken
@@ -114,3 +115,12 @@ class UserService:
     ) -> bool:
         await self.user_crud.delete_user(db=db, user_id=user_id)
         return True
+    
+    async def update_user(
+        self,
+        user_id: str,
+        db: AsyncSession,
+        user_data: UserUpdate
+    ) -> bool:
+        user = await self.user_crud.update(db=db, id=user_id, obj_data=user_data)
+        return user
