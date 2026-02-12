@@ -14,5 +14,14 @@ class UserCrud(BaseCrud):
         result = await db.execute(select(self.model).filter(self.model.email == email))
         return result.scalars().first()
     
+    async def delete_user(self, db, user_id):
+        result = await self.get(db, user_id)
+        result.is_active = False
+
+        await db.commit()
+        await db.refresh(result)
+        return True
+
+    
     
 usercrud = UserCrud(model=Users)

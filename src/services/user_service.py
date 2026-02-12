@@ -17,6 +17,7 @@ class UserService:
                         user_data: UserCreate) -> UserResponse:
         if await self.user_crud.get_User_By_Email(db, user_data.email):
             raise HTTPException(status_code=401, detail="Пользователь с таким email уже существует!")
+    
         
         hashed_password = AuthService.get_password_hash(user_data.password_hash)
         user_to_create = user_data.dict(exclude={"password"})
@@ -33,9 +34,13 @@ class UserService:
         if not user_db_data:
             raise HTTPException(status_code=401, detail="Пользователь с таким email не найден!")
 
+        if not user_db_data.is_active:
+            raise HTTPException(status_code=401, detail="Пользователь не существует или удален")
+
         if not AuthService.verify_password(user_data.password_hash, user_db_data.password_hash):
             raise HTTPException(status_code=401, detail="Неверный пароль или email!")
         
+
         tokens = {
             "access_token": JWTToken.create_access_token({"sub": str(user_db_data.id), "email": user_db_data.email, "first_name": user_db_data.first_name, "last_name": user_db_data.last_name}),
             "refresh_token": JWTToken.create_refresh_token({"sub": str(user_db_data.id)})
@@ -102,3 +107,10 @@ class UserService:
         await redis_client.add_to_blacklist(access_token)
         return True
     
+    async def delete_user(
+        self,
+        user_id: str,
+        db: AsyncSession,
+    ) -> bool:
+        await self.user_crud.delete_user(db=db, user_id=user_id)
+        return True

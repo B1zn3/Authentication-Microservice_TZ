@@ -30,4 +30,7 @@ class RefreshTokenRequest(BaseModel):
     refresh_token: str
 
 class LogoutResponse(BaseModel):
-    message: str = "Successfully logged out"
+    message: str = "Successfully logout"
+
+class DeleteResponse(BaseModel):
+    message: str = "Successfully delete"

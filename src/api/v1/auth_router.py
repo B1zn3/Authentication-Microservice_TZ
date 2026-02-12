@@ -4,7 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.dependencies.database_deps import get_db
 from src.cruds.user_crud import usercrud
-from src.schemas.AuthSchema import UserCreate, UserLogin, TokenResponse, RefreshTokenRequest, LogoutResponse
+from src.schemas.AuthSchema import UserCreate, UserLogin, TokenResponse, RefreshTokenRequest, LogoutResponse, DeleteResponse
 from src.services.user_service import UserService
 from src.schemas.UserSchema import UserRead
 
@@ -133,3 +133,31 @@ async def get_me(
             detail=f"Ошибка при получении данных пользователя: {str(e)}"
         )
     
+@auth_router.post(
+    "/delete/user",
+    response_model=DeleteResponse,
+    summary="Выход пользователя", 
+    tags=["Authentication"]
+)
+async def delete_user(
+    credentials: HTTPAuthorizationCredentials = Depends(security),
+    current_user: dict = Depends(get_current_user),
+    redis_client: RedisClient = Depends(get_redis_service),
+    db: AsyncSession = Depends(get_db)
+):
+    try:
+        if credentials:
+            await UserService(usercrud).delete_user(int(current_user["id"]), db)
+            access_token = credentials.credentials
+            await UserService(usercrud).logout_user(
+                current_user["id"],
+                access_token,
+                redis_client
+            )
+        
+        return DeleteResponse()
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Ошибка при выходе: {str(e)}"
+        )
