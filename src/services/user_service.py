@@ -2,7 +2,7 @@ from fastapi import HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.schemas.AuthSchema import UserCreate, UserResponse, UserLogin, TokenResponse
-from src.schemas.UserSchema import UserUpdate
+from src.schemas.UserSchema import UserUpdate, UserUpdateEmail, UserUpdatePassword
 from src.cruds.user_crud import UserCrud
 from src.services.auth_service import AuthService
 from src.utils.auth_utils import JWTToken
@@ -120,7 +120,38 @@ class UserService:
         self,
         user_id: str,
         db: AsyncSession,
-        user_data: UserUpdate
+        user_data: UserUpdate 
     ) -> bool:
         user = await self.user_crud.update(db=db, id=user_id, obj_data=user_data)
         return user
+    
+    async def update_user_password(
+        self,
+        user_id: str,
+        db: AsyncSession,
+        user_data: UserUpdatePassword
+    ) -> bool:
+        user_db_data = await self.user_crud.get(db, user_id)
+        if AuthService.verify_password(user_data.password_hash, user_db_data.password_hash):
+            new_password_hash = AuthService.get_password_hash(user_data.new_password)
+            await self.user_crud.update_password(db, user_id, new_password_hash)
+            return True
+        raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Неверный пароль"
+            ) 
+    
+    async def update_user_email(
+        self,
+        user_id: str,
+        db: AsyncSession,
+        user_data: UserUpdateEmail
+    ) -> bool:
+        user_db_data = await self.user_crud.get(db, user_id)
+        if AuthService.verify_password(user_data.password_hash, user_db_data.password_hash):
+            await self.user_crud.update_email(db, user_id, user_data.new_email)
+            return True
+        raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Неверный пароль"
+            ) 

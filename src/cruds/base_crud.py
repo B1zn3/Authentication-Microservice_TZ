@@ -20,7 +20,7 @@ class BaseCrud():
             job_data = self.model(**obj_data.model_dump())
 
         db.add(job_data)
-        await db.commit()
+        await db.flush()
         await db.refresh(job_data)
     
         return job_data

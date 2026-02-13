@@ -24,7 +24,7 @@ class UserUpdatePassword(BaseModel):
     password_hash: str
     new_password: str
 
-class USerUpdateEmail:
+class UserUpdateEmail(BaseModel):
     password_hash: str
     new_email: EmailStr
 
@@ -35,4 +35,8 @@ class LogoutResponse(BaseModel):
 class DeleteResponse(BaseModel):
     message: str = "Successfully delete"
      
+class UpdatePasswordResponse(BaseModel):
+    message: str = "Successfully update password"
 
+class UpdateEmailResponse(BaseModel):
+    message: str = "Successfully update email"
