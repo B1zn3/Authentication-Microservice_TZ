@@ -35,6 +35,8 @@ async def seed_initial_data():
             "update:user",
             "delete:user",
             "manage:roles",
+            "manage:users",
+            "manage:permissions"
         ]
 
         permissions = {}
