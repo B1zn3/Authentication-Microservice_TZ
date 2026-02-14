@@ -77,14 +77,30 @@ class PermissionChecker:
     def __init__(self, required_permissions: List[str]):
         self.required_permissions = required_permissions
 
-    async def __call__(self, current_user: Users = Depends(get_current_user)) -> Users:
+    async def __call__(
+        self,
+        current_user: Users = Depends(get_current_user),
+        redis: RedisClient = Depends(get_redis_service)
+    ) -> Users:
+        cached_perms = await redis.get_cached_user_permissions(current_user.id)
+        if cached_perms is not None:
+            for perm in self.required_permissions:
+                if perm not in cached_perms:
+                    raise HTTPException(
+                        status_code=status.HTTP_403_FORBIDDEN,
+                        detail="Недостаточно прав"
+                    )
+            return current_user
+
         user_permissions = set()
         for role in current_user.roles:
             for perm in role.permissions:
                 user_permissions.add(perm.name)
 
-        for required in self.required_permissions:
-            if required not in user_permissions:
+        await redis.cache_user_permissions(current_user.id, list(user_permissions))
+
+        for perm in self.required_permissions:
+            if perm not in user_permissions:
                 raise HTTPException(
                     status_code=status.HTTP_403_FORBIDDEN,
                     detail="Недостаточно прав"

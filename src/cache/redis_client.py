@@ -1,3 +1,5 @@
+import json
+from typing import List, Optional
 import redis.asyncio as redis
 from src.core.config import setting
 from src.utils.auth_utils import JWTToken
@@ -76,3 +78,19 @@ class RedisClient:
     async def delete_key(self, key: str) -> bool:
         result = await self.client.delete(key)
         return result > 0
+    
+    async def cache_user_permissions(self, user_id: int, permissions: List[str], ttl: int = 600) -> bool:
+        key = f"user:{user_id}:permissions"
+        value = json.dumps(permissions)
+        return await self.set_key_with_ttl(key, value, ttl)
+
+    async def get_cached_user_permissions(self, user_id: int) -> Optional[List[str]]:
+        key = f"user:{user_id}:permissions"
+        data = await self.get_key(key)
+        if data:
+            return json.loads(data)
+        return None
+
+    async def invalidate_user_permissions(self, user_id: int) -> bool:
+        key = f"user:{user_id}:permissions"
+        return await self.delete_key(key)

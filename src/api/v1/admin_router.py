@@ -6,7 +6,7 @@ from src.services.admin_service import AdminService, get_admin_service
 from src.dependencies.database_deps import get_db
 from src.dependencies.auth_deps import require_permission
 from src.schemas.AdminSchema import (
-    RoleCreate, RoleResponse, RoleUpdate,
+    DeletePermissionResponse, DeleteRoleResponse, DeleteUserResponse, RoleCreate, RoleResponse, RoleUpdate,
     PermissionCreate, PermissionResponse,
     UserResponse, UserUpdateAdmin,
     UserRoleAssignment, RolePermissionAssignment
@@ -80,8 +80,8 @@ async def update_user(
 
 @admin_router.delete(
     "/users/delete/{user_id}",
-    status_code=status.HTTP_204_NO_CONTENT,
     summary="Удалить пользователя",
+    response_model=DeleteUserResponse,
     description="Полное удаление пользователя. Требуется право 'manage:users'."
 )
 async def delete_user(
@@ -92,6 +92,7 @@ async def delete_user(
 ):
     try:
         await admin_service.delete_user(db, user_id)
+        return DeleteUserResponse()
     except HTTPException:
         raise
     except Exception as e:
@@ -158,10 +159,9 @@ async def update_role(
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Внутренняя ошибка сервера: {str(e)}")
 
-
 @admin_router.delete(
     "/roles/delete/{role_id}",
-    status_code=status.HTTP_204_NO_CONTENT,
+    response_model=DeleteRoleResponse,
     summary="Удалить роль",
     description="Удаляет роль. Требуется право 'manage:roles'."
 )
@@ -172,7 +172,8 @@ async def delete_role(
     _ = Depends(require_permission("manage:roles"))
 ):
     try:
-        return await admin_service.delete_role(db, role_id)
+        await admin_service.delete_role(db, role_id)
+        return DeleteRoleResponse()
     except HTTPException:
         raise
     except Exception as e:
@@ -221,7 +222,7 @@ async def create_permission(
 
 @admin_router.delete(
     "/permissions/delete/{permission_id}",
-    status_code=status.HTTP_204_NO_CONTENT,
+    response_model=DeletePermissionResponse,
     summary="Удалить разрешение",
     description="Удаляет разрешение. Требуется право 'manage:permissions'."
 )
@@ -233,11 +234,11 @@ async def delete_permission(
 ):
     try:
         await admin_service.delete_permission(db, permission_id)
+        return DeletePermissionResponse()
     except HTTPException:
         raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Внутренняя ошибка сервера: {str(e)}")
-
 
 @admin_router.post(
     "/roles/permissions",
@@ -258,7 +259,6 @@ async def add_permission_to_role(
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Внутренняя ошибка сервера: {str(e)}")
 
-
 @admin_router.delete(
     "/roles/permissions/delete",
     response_model=RoleResponse,
@@ -277,7 +277,6 @@ async def remove_permission_from_role(
         raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Внутренняя ошибка сервера: {str(e)}")
-
 
 @admin_router.post(
     "/users/roles",

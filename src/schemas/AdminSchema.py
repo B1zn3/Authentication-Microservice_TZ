@@ -22,9 +22,8 @@ class RoleBase(BaseModel):
 class RoleCreate(RoleBase):
     pass
 
-class RoleUpdate(BaseModel):
+class RoleUpdate(RoleBase):
     name: Optional[str] = None
-    description: Optional[str] = None
 
 class RoleResponse(RoleBase):
     id: int
@@ -58,3 +57,12 @@ class UserUpdateAdmin(BaseModel):
 class RolePermissionAssignment(BaseModel):
     role_id: int
     permission_id: int
+
+class DeleteUserResponse(BaseModel):
+    message: str = "Successfully delete user"
+
+class DeleteRoleResponse(BaseModel):
+    message: str = "Successfully delete role"
+
+class DeletePermissionResponse(BaseModel):
+    message: str = "Successfully delete permission"
