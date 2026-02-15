@@ -51,18 +51,18 @@
 ### Переменные окружения
 Создайте файл `.env` в корне проекта (пример в `.env.example`):
 
-###Запуск
-1. Клонируйте репозиторий
-git clone <repository-url>
-2. Установите зависимости через Poetry
+### Запуск
+1. Клонируйте репозиторий:
+git clone https://github.com/B1zn3/Authentication-Microservice.git
+2. Установите зависимости через Poetry:
 poetry install
-3. Активируйте виртуальное окружение
+3. Активируйте виртуальное окружение:
 poetry shell
-4. Запустите контейнеры (PostgreSQL и Redis)
+4. Запустите контейнеры (PostgreSQL и Redis):
 docker-compose up -d
-5. Примените миграции базы данных
+5. Примените миграции базы данных:
 poetry run alembic upgrade head
-6. Запустите сервер
+6. Запустите сервер:
 poetry run uvicorn src.main:app --host localhost --port 8000 --reload
 
 Сервис будет доступен по адресу: http://localhost:8000
